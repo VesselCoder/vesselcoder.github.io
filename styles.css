@@ -880,6 +880,43 @@ button {
   max-width: 52ch;
 }
 
+.scan-tips {
+  margin-top: 44px;
+  padding-top: 40px;
+  border-top: 1px solid var(--outline);
+}
+
+.scan-tips-head {
+  max-width: 64ch;
+  margin-bottom: 28px;
+}
+
+.scan-tips-head h3 {
+  margin: 0 0 10px;
+  font-size: var(--text-body);
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.scan-tips-head p {
+  margin: 0;
+  font-size: var(--text-body);
+  color: var(--muted);
+}
+
+.scan-tips-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px clamp(28px, 5vw, 64px);
+}
+
+.scan-tips-col h4 {
+  margin: 0 0 14px;
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: var(--ink);
+}
+
 /* =====================================================
    Section 3: Interactive 8-Skin Flint Wardrobe
    ===================================================== */
@@ -1431,6 +1468,7 @@ button {
   }
 
   .editorial-split,
+  .scan-tips-grid,
   .privacy-list,
   .about-grid {
     grid-template-columns: 1fr;
