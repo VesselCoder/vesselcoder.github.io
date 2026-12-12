@@ -17,42 +17,63 @@
   syncHeaderScroll();
   window.addEventListener("scroll", syncHeaderScroll, { passive: true });
 
-  // 2. Theme toggle (Light #F8FAFC <-> Dark OLED #000000)
+  // 2. Theme toggle (Light #F8FAFC <-> Dark OLED #000000) + theme-color sync
   var themeToggle = document.getElementById("theme-toggle");
+  var themeColorMeta = document.querySelector('meta[name="theme-color"]');
   function getEffectiveTheme() {
     var explicit = root.getAttribute("data-theme");
     if (explicit === "dark" || explicit === "light") return explicit;
     return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }
+  function syncThemeColorMeta() {
+    if (!themeColorMeta) return;
+    themeColorMeta.setAttribute("content", getEffectiveTheme() === "dark" ? "#000000" : "#F8FAFC");
+  }
+  syncThemeColorMeta();
   if (themeToggle) {
     themeToggle.addEventListener("click", function () {
       var next = getEffectiveTheme() === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
+      syncThemeColorMeta();
       try {
         localStorage.setItem("vf-theme", next);
       } catch (e) {}
     });
   }
 
-  // 3. Mobile menu drawer
+  // 3. Mobile menu drawer (Escape + outside click)
   var menuToggle = document.getElementById("menu-toggle");
   var mobileDrawer = document.getElementById("mobile-drawer");
+  function closeMobileDrawer() {
+    if (!mobileDrawer || !menuToggle) return;
+    mobileDrawer.setAttribute("hidden", "");
+    menuToggle.setAttribute("aria-expanded", "false");
+  }
   if (menuToggle && mobileDrawer) {
     menuToggle.addEventListener("click", function () {
       var isOpen = !mobileDrawer.hasAttribute("hidden");
       if (isOpen) {
-        mobileDrawer.setAttribute("hidden", "");
-        menuToggle.setAttribute("aria-expanded", "false");
+        closeMobileDrawer();
       } else {
         mobileDrawer.removeAttribute("hidden");
         menuToggle.setAttribute("aria-expanded", "true");
       }
     });
     mobileDrawer.querySelectorAll("a").forEach(function (link) {
-      link.addEventListener("click", function () {
-        mobileDrawer.setAttribute("hidden", "");
-        menuToggle.setAttribute("aria-expanded", "false");
-      });
+      link.addEventListener("click", closeMobileDrawer);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeMobileDrawer();
+    });
+    document.addEventListener("click", function (e) {
+      if (!mobileDrawer.hasAttribute("hidden") && header && !header.contains(e.target)) {
+        closeMobileDrawer();
+      }
+    });
+    window.addEventListener("resize", function () {
+      if (window.innerWidth > 960 && !mobileDrawer.hasAttribute("hidden")) {
+        closeMobileDrawer();
+      }
     });
   }
 
@@ -156,6 +177,12 @@
   var meterFill = document.getElementById("meter-fill");
   var showcaseAura = document.getElementById("showcase-aura");
 
+  // Preload 5 screenshots so tab switching is instant
+  Object.keys(SCREENS).forEach(function (k) {
+    var pre = new Image();
+    pre.src = SCREENS[k].img;
+  });
+
   screenTabs.forEach(function (tab) {
     tab.addEventListener("click", function () {
       var key = tab.getAttribute("data-screen");
@@ -178,7 +205,11 @@
       if (screenTitle) screenTitle.textContent = data.title;
       if (screenDesc) screenDesc.textContent = data.description;
       if (meterLabel) meterLabel.textContent = data.meterLabel;
-      if (meterValue) meterValue.textContent = data.meterValue;
+      if (meterValue) {
+        meterValue.textContent = data.meterValue;
+        var textColor = data.meterColor === "#FFB800" && getEffectiveTheme() !== "dark" ? "#B45309" : data.meterColor;
+        meterValue.style.color = textColor;
+      }
       if (meterFill) {
         meterFill.style.width = data.meterPct + "%";
         meterFill.style.backgroundColor = data.meterColor;
@@ -399,6 +430,53 @@
       triggerWardrobePop();
     });
   }
+
+  // 6b. Interactive News filter
+  var newsTabs = document.querySelectorAll("#news-tabs .seg-tab");
+  var newsEntries = document.querySelectorAll("#news-feed .news-entry");
+  newsTabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      var filter = tab.getAttribute("data-news-filter") || "all";
+      newsTabs.forEach(function (t) {
+        var active = t === tab;
+        t.classList.toggle("is-active", active);
+        t.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      newsEntries.forEach(function (entry) {
+        var cat = entry.getAttribute("data-news-cat");
+        var visible = filter === "all" || cat === filter;
+        if (visible) {
+          entry.removeAttribute("hidden");
+          entry.classList.add("is-visible");
+        } else {
+          entry.setAttribute("hidden", "");
+        }
+      });
+    });
+  });
+
+  // 6c. Active nav link highlighting on scroll
+  var navLinks = document.querySelectorAll(".site-nav a[href^='#']");
+  var trackedSections = [];
+  navLinks.forEach(function (a) {
+    var id = a.getAttribute("href").slice(1);
+    var sec = document.getElementById(id);
+    if (sec) trackedSections.push({ link: a, sec: sec });
+  });
+  function syncActiveNav() {
+    var scrollPos = window.scrollY + 140;
+    var activeItem = null;
+    for (var i = 0; i < trackedSections.length; i++) {
+      if (trackedSections[i].sec.offsetTop <= scrollPos) {
+        activeItem = trackedSections[i];
+      }
+    }
+    trackedSections.forEach(function (item) {
+      item.link.classList.toggle("is-active", item === activeItem);
+    });
+  }
+  syncActiveNav();
+  window.addEventListener("scroll", syncActiveNav, { passive: true });
 
   // 7. Scroll reveal (staggeredSlideIn)
   var revealNodes = document.querySelectorAll(".reveal");
