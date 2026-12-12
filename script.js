@@ -432,9 +432,54 @@
     });
   }
 
-  // 6b. Interactive News filter
+  // 6b. Live News Loader + Interactive News filter (news.html)
+  var NEWS_API_URL = "https://functions.yandexcloud.net/d4etiipheuend1karoir?action=public_news";
+  var NEWS_CAT_LABELS = {
+    release: "Релиз",
+    tech: "ИИ и облако",
+    update: "Обновление",
+    community: "Сообщество"
+  };
+
+  function formatNewsDate(tsSec) {
+    if (!tsSec) return "";
+    var ms = tsSec > 10000000000 ? tsSec : tsSec * 1000;
+    try {
+      return new Intl.DateTimeFormat("ru-RU", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }).format(new Date(ms));
+    } catch (e) {
+      return new Date(ms).toLocaleDateString("ru-RU");
+    }
+  }
+
+  function applyNewsFilter(filter) {
+    var entries = document.querySelectorAll("#news-feed .news-entry");
+    var shown = 0;
+    entries.forEach(function (entry) {
+      var cat = entry.getAttribute("data-news-cat");
+      var visible = filter === "all" || cat === filter;
+      if (visible) {
+        entry.removeAttribute("hidden");
+        entry.classList.add("is-visible");
+        shown += 1;
+      } else {
+        entry.setAttribute("hidden", "");
+      }
+    });
+    var emptyFilterMsg = document.getElementById("news-filter-empty");
+    if (emptyFilterMsg) {
+      if (shown === 0 && entries.length > 0) {
+        emptyFilterMsg.removeAttribute("hidden");
+      } else {
+        emptyFilterMsg.setAttribute("hidden", "");
+      }
+    }
+  }
+
   var newsTabs = document.querySelectorAll("#news-tabs .seg-tab");
-  var newsEntries = document.querySelectorAll("#news-feed .news-entry");
   newsTabs.forEach(function (tab) {
     tab.addEventListener("click", function () {
       var filter = tab.getAttribute("data-news-filter") || "all";
@@ -443,18 +488,81 @@
         t.classList.toggle("is-active", active);
         t.setAttribute("aria-selected", active ? "true" : "false");
       });
-      newsEntries.forEach(function (entry) {
-        var cat = entry.getAttribute("data-news-cat");
-        var visible = filter === "all" || cat === filter;
-        if (visible) {
-          entry.removeAttribute("hidden");
-          entry.classList.add("is-visible");
-        } else {
-          entry.setAttribute("hidden", "");
-        }
-      });
+      applyNewsFilter(filter);
     });
   });
+
+  var newsLiveWrap = document.getElementById("news-live-wrap");
+  var newsEmptyState = document.getElementById("news-empty-state");
+  var newsFeedEl = document.getElementById("news-feed");
+  var subpageMain = document.querySelector(".subpage-main");
+
+  if (newsLiveWrap && newsFeedEl && typeof fetch === "function") {
+    fetch(NEWS_API_URL, { method: "GET", headers: { Accept: "application/json" } })
+      .then(function (res) {
+        return res.ok ? res.json() : null;
+      })
+      .then(function (data) {
+        if (!data || !data.success || !Array.isArray(data.items) || data.items.length === 0) {
+          return;
+        }
+        newsFeedEl.textContent = "";
+        data.items.forEach(function (item) {
+          var article = document.createElement("article");
+          article.className = "news-entry";
+          article.setAttribute("data-news-cat", item.category || "release");
+
+          var metaCol = document.createElement("div");
+          metaCol.className = "news-meta-col";
+
+          var dateEl = document.createElement("time");
+          dateEl.className = "news-date tabular";
+          dateEl.textContent = formatNewsDate(item.created_at);
+          metaCol.appendChild(dateEl);
+
+          var catEl = document.createElement("span");
+          catEl.className = "news-category-label";
+          catEl.textContent = NEWS_CAT_LABELS[item.category] || "Новости";
+          metaCol.appendChild(catEl);
+
+          if (item.pinned) {
+            var pinEl = document.createElement("span");
+            pinEl.className = "news-pin-label";
+            pinEl.textContent = "Закреплено";
+            metaCol.appendChild(pinEl);
+          }
+
+          var bodyCol = document.createElement("div");
+          bodyCol.className = "news-body";
+
+          var h3 = document.createElement("h3");
+          h3.textContent = item.title || "";
+          bodyCol.appendChild(h3);
+
+          var paragraphs = String(item.body || "")
+            .split(/\n+/)
+            .map(function (s) { return s.trim(); })
+            .filter(Boolean);
+          paragraphs.forEach(function (para) {
+            var p = document.createElement("p");
+            p.textContent = para;
+            bodyCol.appendChild(p);
+          });
+
+          article.appendChild(metaCol);
+          article.appendChild(bodyCol);
+          newsFeedEl.appendChild(article);
+        });
+
+        if (newsEmptyState) newsEmptyState.setAttribute("hidden", "");
+        newsLiveWrap.removeAttribute("hidden");
+        if (subpageMain) subpageMain.classList.add("has-live-news");
+        applyNewsFilter("all");
+      })
+      .catch(function () {
+        // При сетевой ошибке оставляем аккуратную заглушку без поломки страницы
+      });
+  }
 
   // 6c. Active nav link highlighting on scroll
   var navLinks = document.querySelectorAll(".site-nav a[href^='#']");
