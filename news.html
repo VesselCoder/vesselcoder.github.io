@@ -28,7 +28,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="stylesheet" href="./styles.css?v=2711">
+  <link rel="stylesheet" href="./styles.css?v=2712">
 </head>
 <body class="page-subpage">
   <a class="skip-link" href="#main-content">Перейти к содержимому</a>
@@ -116,7 +116,25 @@
   <main id="main-content" class="subpage-main">
     <section class="section news-page-section">
       <div class="shell">
-        <div class="news-empty">
+        <div class="news-live-wrap" id="news-live-wrap" hidden>
+          <div class="section-intro">
+            <h1>Новости VesselFit</h1>
+            <p>Обновления приложения, заметки о развитии локального ИИ и важные события проекта.</p>
+          </div>
+
+          <div class="segmented-bar" role="tablist" aria-label="Фильтр новостей по категориям" id="news-tabs">
+            <button type="button" class="seg-tab is-active" role="tab" aria-selected="true" data-news-filter="all">Все</button>
+            <button type="button" class="seg-tab" role="tab" aria-selected="false" data-news-filter="release">Релизы</button>
+            <button type="button" class="seg-tab" role="tab" aria-selected="false" data-news-filter="tech">ИИ и облако</button>
+            <button type="button" class="seg-tab" role="tab" aria-selected="false" data-news-filter="update">Обновления</button>
+            <button type="button" class="seg-tab" role="tab" aria-selected="false" data-news-filter="community">Сообщество</button>
+          </div>
+
+          <div class="news-feed" id="news-feed" aria-live="polite"></div>
+          <p class="news-filter-empty" id="news-filter-empty" hidden>В этой категории пока нет публикаций.</p>
+        </div>
+
+        <div class="news-empty" id="news-empty-state">
           <img
             class="news-empty-mascot"
             src="./assets/flint/fox_notes.webp"
@@ -165,6 +183,6 @@
     </div>
   </footer>
 
-  <script src="./script.js?v=2711" defer></script>
+  <script src="./script.js?v=2712" defer></script>
 </body>
 </html>
