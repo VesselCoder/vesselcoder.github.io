@@ -80,7 +80,7 @@
   // 4. Interactive 5-Screen Showcase + DuoProgressBar
   var SCREENS = {
     main: {
-      img: "./assets/screen_main.png",
+      img: "./assets/screen_main.png?v=2710",
       alt: "Главный экран VesselFit: шаги, калории, вода и совет Флинта",
       mascot: "./assets/flint/fox_happy.webp",
       title: "Дневная сводка без лишнего шума",
@@ -97,7 +97,7 @@
       ]
     },
     food: {
-      img: "./assets/screen_food.png",
+      img: "./assets/screen_food.png?v=2710",
       alt: "Экран дневника питания и фото-сканера VesselFit",
       mascot: "./assets/flint/fox_hardcore_skin_thumbsup.webp",
       title: "Распознавание блюд и порции по фото",
@@ -114,7 +114,7 @@
       ]
     },
     workout: {
-      img: "./assets/screen_workout.png",
+      img: "./assets/screen_workout.png?v=2710",
       alt: "Экран тренировок и выбора нагрузки VesselFit",
       mascot: "./assets/flint/fox_skin1_happy.webp",
       title: "Тренировки с подсчётом техники по камере",
@@ -131,7 +131,7 @@
       ]
     },
     chat: {
-      img: "./assets/screen_chat.png",
+      img: "./assets/screen_chat.png?v=2710",
       alt: "Экран чата с ИИ-тренером Флинтом",
       mascot: "./assets/flint/fox_notes.webp",
       title: "Личный диалог с Флинтом на устройстве",
@@ -148,7 +148,7 @@
       ]
     },
     store: {
-      img: "./assets/screen_store.png",
+      img: "./assets/screen_store.png?v=2710",
       alt: "Магазин скинов Флинта и заморозок серий VesselFit",
       mascot: "./assets/flint/fox_skin6_happy.webp",
       title: "Магазин костюмов и заморозки серий",
