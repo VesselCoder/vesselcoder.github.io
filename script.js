@@ -6,9 +6,10 @@
 
   // 1. Header scroll surface separation
   var header = document.getElementById("site-header");
+  var isSubpage = document.body && document.body.classList.contains("page-subpage");
   function syncHeaderScroll() {
     if (!header) return;
-    if (window.scrollY > 18) {
+    if (isSubpage || window.scrollY > 18) {
       header.classList.add("is-scrolled");
     } else {
       header.classList.remove("is-scrolled");
