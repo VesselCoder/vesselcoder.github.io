@@ -148,6 +148,11 @@ button {
 /* =====================================================
    Header (borderless over hero at y=0, separated on scroll)
    ===================================================== */
+html,
+body {
+  overflow-x: clip;
+}
+
 .site-header {
   position: fixed;
   top: 0;
@@ -628,6 +633,13 @@ button {
 /* =====================================================
    Section 1: Interactive 5-Screen Showcase
    ===================================================== */
+.showcase-panel,
+.camera-stage,
+.wardrobe-stage,
+.download-band {
+  overflow: hidden;
+}
+
 .showcase-panel {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
@@ -1448,7 +1460,7 @@ button {
   }
 
   .hero-stage {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
   }
 
@@ -1460,7 +1472,14 @@ button {
   .camera-stage,
   .wardrobe-stage,
   .download-band {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .showcase-panel > *,
+  .camera-stage > *,
+  .wardrobe-stage > *,
+  .download-band > * {
+    min-width: 0;
   }
 
   .showcase-visual {
@@ -1471,12 +1490,12 @@ button {
   .scan-tips-grid,
   .privacy-list,
   .about-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 28px;
   }
 
   .news-entry {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
     padding-block: 20px;
   }
@@ -1485,55 +1504,207 @@ button {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
-  .download-mascot {
+  .download-mascot,
+  .about-mascot {
     justify-self: center;
   }
 }
 
-@media (max-width: 520px) {
+@media (max-width: 640px) {
   .shell {
     width: min(var(--shell-max), calc(100% - 28px));
   }
 
+  .section {
+    padding-block: 48px;
+  }
+
+  .section-intro {
+    margin-bottom: 24px;
+  }
+
+  .section-intro h2 {
+    font-size: clamp(1.65rem, 7.2vw, 2.1rem);
+  }
+
   .hero {
-    padding-top: 96px;
-    padding-bottom: 48px;
+    padding-top: 86px;
+    padding-bottom: 44px;
   }
 
   .hero-title {
-    font-size: clamp(2.25rem, 9.8vw, 3.05rem);
+    font-size: clamp(1.9rem, 8.2vw, 2.55rem);
+    line-height: 1.08;
+    max-width: 100%;
   }
 
   .hero-line-inline {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    gap: 0.14em;
+  }
+
+  .hero-inline-mascot {
+    width: 38px;
+    height: 38px;
+  }
+
+  .hero-lead {
+    margin-top: 14px;
+    font-size: 0.97rem;
+  }
+
+  .hero-cta-wrap,
+  .download-cta {
+    width: 100%;
+    margin-top: 22px;
   }
 
   .tactile-btn-lg {
     width: 100%;
-    padding: 17px 22px;
+    padding: 16px 20px;
+    font-size: 1rem;
   }
 
+  .hero-stage {
+    margin-top: 30px;
+  }
+
+  .device-frame {
+    width: min(260px, 76vw);
+  }
+
+  /* Горизонтальная 1-строчная свайп-полоса вкладок как в мобильных приложениях */
   .segmented-bar {
+    display: flex;
+    flex-wrap: nowrap;
     width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 4px;
+    margin-bottom: 20px;
+  }
+
+  .segmented-bar::-webkit-scrollbar {
+    display: none;
   }
 
   .seg-tab {
-    flex: 1 1 auto;
-    text-align: center;
-    padding: 9px 11px;
+    flex: 0 0 auto;
+    padding: 8px 11px;
+    font-size: 0.82rem;
   }
 
-  .showcase-mascot {
-    width: 112px;
-    margin-right: -24px;
+  /* Центрируем телефон в карточке "Экраны", Флинт аккуратно в нижнем углу */
+  .showcase-panel,
+  .camera-stage,
+  .wardrobe-stage,
+  .download-band {
+    padding: 22px 18px;
+    border-radius: 24px;
+    gap: 22px;
+  }
+
+  .showcase-visual {
+    min-height: 0;
+    padding-top: 6px;
+    padding-bottom: 6px;
   }
 
   .stage-device {
-    width: 214px;
+    width: min(226px, 68vw);
+    margin-inline: auto;
+  }
+
+  .showcase-mascot {
+    position: absolute;
+    left: -6px;
+    bottom: -4px;
+    width: 74px;
+    margin: 0;
+  }
+
+  .showcase-aura {
+    width: 240px;
+    height: 240px;
+  }
+
+  /* Компактная сетка 4x2 образов Флинта и подиум */
+  .wardrobe-podium {
+    min-height: 200px;
+  }
+
+  .wardrobe-glow {
+    width: 200px;
+    height: 200px;
+  }
+
+  .wardrobe-mascot-btn img {
+    width: 184px;
+    height: 184px;
   }
 
   .skin-strip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    padding: 6px;
+    border-radius: 18px;
+  }
+
+  .skin-item {
+    padding: 8px 2px;
+    gap: 4px;
+    border-radius: 12px;
+  }
+
+  .skin-item img {
+    width: 42px;
+    height: 42px;
+  }
+
+  .skin-item span {
+    font-size: 0.72rem;
+    line-height: 1.15;
+    word-break: break-word;
+  }
+
+  /* Аккуратный вид блоков "Еда/Шаги", "Скачать" и "О нас" */
+  .editorial-split,
+  .scan-tips {
+    margin-top: 32px;
+    padding-top: 28px;
+  }
+
+  .editorial-art {
+    width: 96px;
+    height: 96px;
+  }
+
+  .download-band {
+    text-align: center;
+    justify-items: center;
+  }
+
+  .download-copy h2 {
+    font-size: clamp(1.6rem, 7vw, 2rem);
+  }
+
+  .download-copy p {
+    margin-inline: auto;
+    margin-bottom: 20px;
+  }
+
+  .download-mascot {
+    width: 148px;
+  }
+
+  .about-mascot {
+    width: 156px;
+  }
+
+  .site-footer {
+    padding-block: 32px 40px;
   }
 }
 
